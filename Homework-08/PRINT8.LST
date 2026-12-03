@@ -1,0 +1,216 @@
+Microsoft (R) Macro Assembler Version 5.00                  12/3/26 17:28:06
+                                                             Page     1-1
+
+
+       1				; =====================================
+					======================= 
+       2				; print8.asm : 模块4 - 打印 table (4行 
+					x 21列) 
+       3				; 跨模块引用 calc8 里的 divdw (两模块同
+					属 cseg_proc 段, 近调用) 
+       4				; =====================================
+					======================= 
+       5 0000				data segment public 'DATA' 
+       6 0000				data ends 
+       7				 
+       8 0000				table segment public 
+       9 0000				table ends 
+      10				 
+      11 0000				cseg_proc segment public 'CODE' 
+      12				    assume cs:cseg_proc, ds:data, es:ta
+					ble 
+      13				    public print_table 
+      14				    extrn divdw:near 
+      15				 
+      16 0000				print_table proc far 
+      17 0000  53			    push bx 
+      18 0001  51			    push cx 
+      19 0002  52			    push dx 
+      20 0003  56			    push si 
+      21 0004  57			    push di 
+      22				    ; 第1行: 21个年份 
+      23 0005  B9 0015			    mov cx,21 
+      24 0008  33 FF			    xor di,di 
+      25 000A				p_year: 
+      26 000A  BB 0004			    mov bx,4 
+      27 000D				py_ch: 
+      28 000D  26: 8A 15		    mov dl,es:[di] 
+      29 0010  B4 02			    mov ah,2 
+      30 0012  CD 21			    int 21h 
+      31 0014  47			    inc di 
+      32 0015  4B			    dec bx 
+      33 0016  75 F5			    jnz py_ch 
+      34 0018  B2 20			    mov dl,' ' 
+      35 001A  B4 02			    mov ah,2 
+      36 001C  CD 21			    int 21h 
+      37 001E  83 C7 0C			    add di,12             ; 行内剩余 12
+					 字节 
+      38 0021  E2 E7			    loop p_year 
+      39 0023  E8 00C1 R		    call print_nl 
+      40				    ; 第2行: 21个收入(dword) 
+      41 0026  B9 0015			    mov cx,21 
+      42 0029  33 FF			    xor di,di 
+      43 002B				p_inc: 
+      44 002B  26: 8B 45 05		    mov ax,es:[di+5] 
+      45 002F  26: 8B 55 07		    mov dx,es:[di+7] 
+      46 0033  E8 007E R		    call print_dword 
+      47 0036  B2 20			    mov dl,' ' 
+      48 0038  B4 02			    mov ah,2 
+Microsoft (R) Macro Assembler Version 5.00                  12/3/26 17:28:06
+                                                             Page     1-2
+
+
+      49 003A  CD 21			    int 21h 
+      50 003C  83 C7 10			    add di,16 
+      51 003F  E2 EA			    loop p_inc 
+      52 0041  E8 00C1 R		    call print_nl 
+      53				    ; 第3行: 21个雇员(word) 
+      54 0044  B9 0015			    mov cx,21 
+      55 0047  33 FF			    xor di,di 
+      56 0049				p_emp: 
+      57 0049  26: 8B 45 0A		    mov ax,es:[di+10] 
+      58 004D  E8 00A1 R		    call print_word 
+      59 0050  B2 20			    mov dl,' ' 
+      60 0052  B4 02			    mov ah,2 
+      61 0054  CD 21			    int 21h 
+      62 0056  83 C7 10			    add di,16 
+      63 0059  E2 EE			    loop p_emp 
+      64 005B  E8 00C1 R		    call print_nl 
+      65				    ; 第4行: 21个人均收入(word) 
+      66 005E  B9 0015			    mov cx,21 
+      67 0061  33 FF			    xor di,di 
+      68 0063				p_avg: 
+      69 0063  26: 8B 45 0C		    mov ax,es:[di+12] 
+      70 0067  E8 00A1 R		    call print_word 
+      71 006A  B2 20			    mov dl,' ' 
+      72 006C  B4 02			    mov ah,2 
+      73 006E  CD 21			    int 21h 
+      74 0070  83 C7 10			    add di,16 
+      75 0073  E2 EE			    loop p_avg 
+      76 0075  E8 00C1 R		    call print_nl 
+      77 0078  5F			    pop di 
+      78 0079  5E			    pop si 
+      79 007A  5A			    pop dx 
+      80 007B  59			    pop cx 
+      81 007C  5B			    pop bx 
+      82 007D  CB			    ret 
+      83 007E				print_table endp 
+      84				 
+      85				; 打印 32 位数 (DX:AX), 用 divdw 逐位除
+					 10 
+      86 007E				print_dword proc near 
+      87 007E  50			    push ax 
+      88 007F  53			    push bx 
+      89 0080  51			    push cx 
+      90 0081  52			    push dx 
+      91 0082  56			    push si 
+      92 0083  33 F6			    xor si,si             ; si = 位数 
+      93 0085				pd_loop: 
+      94 0085  E8 0000 E		    call divdw            ; dx:ax=商, c
+					x=余 
+      95 0088  51			    push cx               ; 余数压栈 
+      96 0089  46			    inc si 
+      97 008A  8B C8			    mov cx,ax 
+      98 008C  0B CA			    or cx,dx              ; 商为0? 
+      99 008E  75 F5			    jnz pd_loop 
+     100 0090				pd_pop: 
+Microsoft (R) Macro Assembler Version 5.00                  12/3/26 17:28:06
+                                                             Page     1-3
+
+
+     101 0090  5A			    pop dx 
+     102 0091  80 C2 30			    add dl,'0' 
+     103 0094  B4 02			    mov ah,2 
+     104 0096  CD 21			    int 21h 
+     105 0098  4E			    dec si 
+     106 0099  75 F5			    jnz pd_pop 
+     107 009B  5E			    pop si 
+     108 009C  5A			    pop dx 
+     109 009D  59			    pop cx 
+     110 009E  5B			    pop bx 
+     111 009F  58			    pop ax 
+     112 00A0  C3			    ret 
+     113 00A1				print_dword endp 
+     114				 
+     115				; 打印 16 位数 (AX) 
+     116 00A1				print_word proc near 
+     117 00A1  53			    push bx 
+     118 00A2  51			    push cx 
+     119 00A3  52			    push dx 
+     120 00A4  BB 000A			    mov bx,10 
+     121 00A7  33 C9			    xor cx,cx 
+     122 00A9				pw1: 
+     123 00A9  33 D2			    xor dx,dx 
+     124 00AB  F7 F3			    div bx 
+     125 00AD  52			    push dx 
+     126 00AE  41			    inc cx 
+     127 00AF  85 C0			    test ax,ax 
+     128 00B1  75 F6			    jnz pw1 
+     129 00B3				pw2: 
+     130 00B3  5A			    pop dx 
+     131 00B4  80 C2 30			    add dl,'0' 
+     132 00B7  B4 02			    mov ah,2 
+     133 00B9  CD 21			    int 21h 
+     134 00BB  E2 F6			    loop pw2 
+     135 00BD  5A			    pop dx 
+     136 00BE  59			    pop cx 
+     137 00BF  5B			    pop bx 
+     138 00C0  C3			    ret 
+     139 00C1				print_word endp 
+     140				 
+     141 00C1				print_nl proc near 
+     142 00C1  52			    push dx 
+     143 00C2  B2 0D			    mov dl,0dh 
+     144 00C4  B4 02			    mov ah,2 
+     145 00C6  CD 21			    int 21h 
+     146 00C8  B2 0A			    mov dl,0ah 
+     147 00CA  B4 02			    mov ah,2 
+     148 00CC  CD 21			    int 21h 
+     149 00CE  5A			    pop dx 
+     150 00CF  C3			    ret 
+     151 00D0				print_nl endp 
+     152 00D0				cseg_proc ends 
+     153				end 
+Microsoft (R) Macro Assembler Version 5.00                  12/3/26 17:28:06
+                                                             Symbols-1
+
+
+Segments and Groups:
+
+                N a m e         	Length	 Align	Combine Class
+
+CSEG_PROC  . . . . . . . . . . .  	00D0	PARA	PUBLIC	'CODE'
+DATA . . . . . . . . . . . . . .  	0000	PARA	PUBLIC	'DATA'
+TABLE  . . . . . . . . . . . . .  	0000	PARA	PUBLIC	
+
+Symbols:            
+
+                N a m e         	Type	 Value	 Attr
+
+DIVDW  . . . . . . . . . . . . .  	L NEAR	0000	CSEG_PROC	External
+
+PD_LOOP  . . . . . . . . . . . .  	L NEAR	0085	CSEG_PROC
+PD_POP . . . . . . . . . . . . .  	L NEAR	0090	CSEG_PROC
+PRINT_DWORD  . . . . . . . . . .  	N PROC	007E	CSEG_PROC	Length = 0023
+PRINT_NL . . . . . . . . . . . .  	N PROC	00C1	CSEG_PROC	Length = 000F
+PRINT_TABLE  . . . . . . . . . .  	F PROC	0000	CSEG_PROC	Global	Length = 007E
+PRINT_WORD . . . . . . . . . . .  	N PROC	00A1	CSEG_PROC	Length = 0020
+PW1  . . . . . . . . . . . . . .  	L NEAR	00A9	CSEG_PROC
+PW2  . . . . . . . . . . . . . .  	L NEAR	00B3	CSEG_PROC
+PY_CH  . . . . . . . . . . . . .  	L NEAR	000D	CSEG_PROC
+P_AVG  . . . . . . . . . . . . .  	L NEAR	0063	CSEG_PROC
+P_EMP  . . . . . . . . . . . . .  	L NEAR	0049	CSEG_PROC
+P_INC  . . . . . . . . . . . . .  	L NEAR	002B	CSEG_PROC
+P_YEAR . . . . . . . . . . . . .  	L NEAR	000A	CSEG_PROC
+
+@FILENAME  . . . . . . . . . . .  	TEXT  print8		
+
+
+    153 Source  Lines
+    153 Total   Lines
+     20 Symbols
+
+  50456 + 466072 Bytes symbol space free
+
+      0 Warning Errors
+      0 Severe  Errors

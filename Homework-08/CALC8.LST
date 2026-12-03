@@ -1,0 +1,185 @@
+Microsoft (R) Macro Assembler Version 5.00                  12/3/26 17:31:14
+                                                             Page     1-1
+
+
+       1				; =====================================
+					======================= 
+       2				; calc8.asm : ƒ£øÈ3 - ÃÓ table (∫¨»Àæ˘ 
+					’»Îº∆À„) 
+       3				; Ã·π© fill_table(‘∂) ∫Õ divdw(Ω¸, π© p
+					rint8 µ˜”√) 
+       4				; =====================================
+					======================= 
+       5 0000				data segment public 'DATA' 
+       6				    extrn years:byte, revenue:dword, em
+					ployees:word 
+       7 0000				data ends 
+       8				 
+       9 0000				table segment public 
+      10 0000				table ends 
+      11				 
+      12 0000				cseg_proc segment public 'CODE' 
+      13				    assume cs:cseg_proc, ds:data, es:ta
+					ble 
+      14				    public fill_table, divdw 
+      15				 
+      16				; ÃÓ table: √ø––16◊÷Ω⁄, Õ¨ ±À„»Àæ˘ ’»Î(
+					»°’˚) 
+      17 0000				fill_table proc far 
+      18 0000  53			    push bx 
+      19 0001  51			    push cx 
+      20 0002  52			    push dx 
+      21 0003  56			    push si 
+      22 0004  57			    push di 
+      23 0005  B9 0015			    mov cx,21 
+      24 0008  33 F6			    xor si,si              ; si = µ⁄º∏ƒ
+					Í (0..20) 
+      25 000A  33 FF			    xor di,di              ; di = table
+					 ––∆´“∆ 
+      26 000C				ft_loop: 
+      27				    ; ƒÍ∑›: 4 ◊÷∑˚∏¥÷∆ (ds:years -> es:
+					table) 
+      28 000C  8B C6			    mov ax,si 
+      29 000E  D1 E0			    shl ax,1 
+      30 0010  D1 E0			    shl ax,1               ; ax = si*4 
+					(ƒÍ∑›¥Æ∆´“∆) 
+      31 0012  8B D8			    mov bx,ax              ; bx = si*4 
+					( ’»Î/ƒÍ∑›∂º”√) 
+      32 0014  56			    push si 
+      33 0015  BE 0000 E		    mov si,offset years 
+      34 0018  03 F0			    add si,ax 
+      35 001A  A5			    movsw                  ; ∏¥÷∆2◊÷Ω⁄ 
+      36 001B  A5			    movsw                  ; ‘Ÿ2◊÷Ω⁄ ->
+					 π≤4◊÷∑˚ 
+      37 001C  5E			    pop si 
+      38 001D  B0 20			    mov al,' ' 
+      39 001F  AA			    stosb                  ; [4] ø’∏Ò 
+      40				    ;  ’»Î dword -> table[5..8] 
+      41 0020  8B 87 0000 E		    mov ax,word ptr revenue[bx] 
+Microsoft (R) Macro Assembler Version 5.00                  12/3/26 17:31:14
+                                                             Page     1-2
+
+
+      42 0024  8B 97 0002 E		    mov dx,word ptr revenue[bx+2] 
+      43 0028  26: 89 05		    mov es:[di],ax 
+      44 002B  26: 89 55 02		    mov es:[di+2],dx 
+      45 002F  83 C7 04			    add di,4 
+      46 0032  B0 20			    mov al,' ' 
+      47 0034  AA			    stosb                  ; [9] ø’∏Ò 
+      48				    ; πÕ‘± word -> table[10..11] 
+      49 0035  8B C6			    mov ax,si 
+      50 0037  D1 E0			    shl ax,1               ; si*2 
+      51 0039  8B D8			    mov bx,ax 
+      52 003B  8B 87 0000 E		    mov ax,employees[bx] 
+      53 003F  26: 89 05		    mov es:[di],ax 
+      54 0042  83 C7 02			    add di,2 
+      55				    ; »Àæ˘ =  ’»Î / πÕ‘± (32Œª/16Œª≥˝∑®
+					) 
+      56 0045  51			    push cx                ; ±£¥ÊÕ‚≤„—≠
+					ª∑º∆ ˝∆˜ 
+      57 0046  8B C6			    mov ax,si 
+      58 0048  D1 E0			    shl ax,1 
+      59 004A  8B D8			    mov bx,ax              ; si*2 (πÕ‘±
+					À˜“˝) 
+      60 004C  8B 8F 0000 E		    mov cx,employees[bx]   ; cx = ≥˝ ˝(
+					πÕ‘±) 
+      61 0050  51			    push cx                ; ≥˝ ˝œ»¥ÊµΩ
+					’ª…œ 
+      62 0051  8B C6			    mov ax,si 
+      63 0053  D1 E0			    shl ax,1 
+      64 0055  D1 E0			    shl ax,1               ; si*4 ( ’»Î
+					À˜“˝) 
+      65 0057  8B D8			    mov bx,ax 
+      66 0059  8B 87 0000 E		    mov ax,word ptr revenue[bx] 
+      67 005D  8B 97 0002 E		    mov dx,word ptr revenue[bx+2] 
+      68 0061  59			    pop cx                 ; »°ªÿ≥˝ ˝ 
+      69 0062  F7 F1			    div cx                 ; DX:AX / CX
+					 -> AX=…Ã(»Àæ˘) 
+      70 0064  59			    pop cx                 ; ª÷∏¥—≠ª∑º∆
+					 ˝∆˜ 
+      71 0065  26: 89 05		    mov es:[di],ax 
+      72 0068  83 C7 02			    add di,2 
+      73 006B  B0 20			    mov al,' ' 
+      74 006D  AA			    stosb                  ; [14] ø’∏Ò 
+      75 006E  B0 00			    mov al,0 
+      76 0070  AA			    stosb                  ; [15] ≤π 0 
+      77 0071  46			    inc si 
+      78 0072  E2 98			    loop ft_loop 
+      79 0074  5F			    pop di 
+      80 0075  5E			    pop si 
+      81 0076  5A			    pop dx 
+      82 0077  59			    pop cx 
+      83 0078  5B			    pop bx 
+      84 0079  CB			    ret 
+      85 007A				fill_table endp 
+      86				 
+      87				; 32Œª ˝≥˝“‘ 10:  ‰»Î DX:AX,  ‰≥ˆ DX:AX
+Microsoft (R) Macro Assembler Version 5.00                  12/3/26 17:31:14
+                                                             Page     1-3
+
+
+					=…Ã, CX=”‡ ˝ 
+      88				; π´ Ω: X=H*65536+L, X/10 = int(H/10)*6
+					5536 + (H%10*65536+L)/10 
+      89				; ’‚—˘…Ã”¿‘∂ƒ‹∑≈Ω¯ 16 Œª, ±‹√‚÷±Ω”≥˝≤˙…
+					˙µƒ“Á≥ˆ 
+      90 007A				divdw proc near 
+      91 007A  53			    push bx 
+      92 007B  8B D8			    mov bx,ax             ; ¥Ê L 
+      93 007D  8B C2			    mov ax,dx             ; ax = H 
+      94 007F  BA 0000			    mov dx,0 
+      95 0082  B9 000A			    mov cx,10 
+      96 0085  F7 F1			    div cx                ; ax = H/10, 
+					dx = H%10 
+      97 0087  50			    push ax               ; ¥Ê…Ãµƒ∏ﬂ16Œ
+					ª 
+      98 0088  8B C3			    mov ax,bx             ; ax = L, dx 
+					= H%10 
+      99 008A  F7 F1			    div cx                ; (H%10):L / 
+					10 -> ax=…ÃµÕ16Œª, dx=”‡ ˝ 
+     100 008C  8B CA			    mov cx,dx             ; cx = ”‡ ˝ 
+     101 008E  5A			    pop dx                ; dx = …Ã∏ﬂ16
+					Œª 
+     102 008F  5B			    pop bx 
+     103 0090  C3			    ret 
+     104 0091				divdw endp 
+     105 0091				cseg_proc ends 
+     106				end 
+Microsoft (R) Macro Assembler Version 5.00                  12/3/26 17:31:14
+                                                             Symbols-1
+
+
+Segments and Groups:
+
+                N a m e         	Length	 Align	Combine Class
+
+CSEG_PROC  . . . . . . . . . . .  	0091	PARA	PUBLIC	'CODE'
+DATA . . . . . . . . . . . . . .  	0000	PARA	PUBLIC	'DATA'
+TABLE  . . . . . . . . . . . . .  	0000	PARA	PUBLIC	
+
+Symbols:            
+
+                N a m e         	Type	 Value	 Attr
+
+DIVDW  . . . . . . . . . . . . .  	N PROC	007A	CSEG_PROC	Global	Length = 0017
+
+EMPLOYEES  . . . . . . . . . . .  	V WORD	0000	DATA	External
+
+FILL_TABLE . . . . . . . . . . .  	F PROC	0000	CSEG_PROC	Global	Length = 007A
+FT_LOOP  . . . . . . . . . . . .  	L NEAR	000C	CSEG_PROC
+
+REVENUE  . . . . . . . . . . . .  	V DWORD	0000	DATA	External
+
+YEARS  . . . . . . . . . . . . .  	V BYTE	0000	DATA	External
+
+@FILENAME  . . . . . . . . . . .  	TEXT  calc8		
+
+
+    106 Source  Lines
+    106 Total   Lines
+     12 Symbols
+
+  50398 + 466130 Bytes symbol space free
+
+      0 Warning Errors
+      0 Severe  Errors
