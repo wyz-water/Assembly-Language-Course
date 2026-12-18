@@ -1,0 +1,2 @@
+no overflow, INTO did nothing
+overflow detected by #OF exception (INT 4 / INTO)

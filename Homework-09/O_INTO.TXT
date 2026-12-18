@@ -1,0 +1,5 @@
+old INT4 vector: 0070:0008
+new ISR installed, testing...
+OVERFLOW detected! (INT 4 / INTO)
+no overflow, INTO did nothing
+old INT4 vector restored
